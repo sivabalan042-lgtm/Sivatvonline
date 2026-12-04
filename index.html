@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> சிவா LiveTv online– Tamil Live TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<style>
+:root{--bg:#2b0d17;--panel:#3d1624;--line:#5a2535;--gold:#f2b134;--ink:#fbf3e6;--muted:#c9a9b0}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans Tamil",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line)}
+header h1{font-size:1.3rem;font-weight:800;flex:1}
+header h1 span{color:var(--gold)}
+.btn{background:var(--gold);color:#2b0d17;border:0;border-radius:8px;padding:.45rem .9rem;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:1rem;padding:1rem;max-width:1400px;margin:auto}
+.player{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative}
+.player video,.player iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1.5rem;color:var(--muted)}
+.now{display:flex;align-items:center;gap:.8rem;margin:.8rem 0}
+.now h2{font-size:1.3rem;flex:1}
+.side{background:var(--panel);border-radius:14px;display:flex;flex-direction:column;max-height:calc(100vh - 90px);min-height:320px}
+.side .top{padding:.8rem;display:flex;flex-direction:column;gap:.6rem;border-bottom:1px solid var(--line)}
+.side input[type=search],.imp input[type=url]{width:100%;padding:.5rem .8rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cats{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:.2rem .8rem;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--gold);color:#2b0d17;border-color:var(--gold)}
+.list{overflow:auto;flex:1;list-style:none;padding:.4rem}
+.ch{display:flex;align-items:center;gap:.6rem;padding:.5rem;border-radius:10px;cursor:pointer}
+.ch:hover,.ch[aria-current=true]{background:var(--bg)}
+.ch .logo{width:40px;height:40px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-weight:800;color:var(--gold);overflow:hidden;flex:none}
+.ch .logo img{width:100%;height:100%;object-fit:contain}
+.ch .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav{background:none;border:0;color:var(--muted);font-size:1.2rem}
+.fav[aria-pressed=true]{color:var(--gold)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1.2rem;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.imp{display:flex;flex-direction:column;gap:.7rem}
+small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{max-height:60vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>தமிழ் <span>லைவ் டிவி</span></h1>
+  <button class="btn alt" id="reset">Reset list</button>
+  <button class="btn" id="importBtn">Import playlist</button>
+</header>
+ 
+<div class="layout">
+  <section>
+    <div class="player" id="player"><div class="msg" id="msg">Choose a channel from the list to start watching.</div></div>
+    <div class="now"><h2 id="title">No channel selected</h2><button class="btn alt" id="full">Full screen</button></div>
+  </section>
+  <aside class="side">
+    <div class="top">
+      <input type="search" id="q" placeholder="Search channels" aria-label="Search channels">
+      <div class="cats" id="cats"></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+</div>
+ 
+<dialog id="dlg">
+  <form method="dialog" class="imp">
+    <strong>Import your own playlist</strong>
+    <small>Use only streams you are licensed or permitted to watch. The stream must use https and allow browser (CORS) access.</small>
+    <input type="url" id="m3uUrl" placeholder="https://example.com/playlist.m3u8">
+    <input type="file" id="m3uFile" accept=".m3u,.m3u8,text/plain">
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn alt" value="cancel">Cancel</button>
+      <button class="btn" id="doImport" value="default">Load channels</button>
+    </div>
+    <small id="impMsg"></small>
+  </form>
+</dialog>
+<footer>Add only legally available streams. This site hosts no video content.</footer>
+ 
+<script>
+/* ---- Edit this list. type: "hls" (.m3u8 URL) or "youtube" (a channel's live stream by YouTube channel ID) ---- */
+const DEFAULT_CHANNELS = [
+  {name:"Demo stream (test video)", cat:"Demo", type:"hls", url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"}
+  // {name:"Channel name", cat:"News", type:"youtube", id:"UCxxxxxxxxxxxxxxxxxxxxxx"},
+  // {name:"Channel name", cat:"Movies", type:"hls", url:"https://your-licensed-stream/playlist.m3u8", logo:"https://.../logo.png"},
+];
+const $ = s => document.querySelector(s);
+let channels = DEFAULT_CHANNELS, cat = "All", query = "", current = null, hls = null, favs = [];
+try { favs = JSON.parse(localStorage.getItem("ttv-favs")) || []; } catch(e) {}
+try { const s = JSON.parse(localStorage.getItem("ttv-channels")); if (s && s.length) channels = s; } catch(e) {}
+const key = c => c.name + "|" + (c.url || c.id);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+ 
+function renderCats(){
+  const cats = ["All", "★ Favorites", ...new Set(channels.map(c => c.cat).filter(Boolean))];
+  $("#cats").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function renderList(){
+  const items = channels.filter(c =>
+    (cat==="All" || (cat==="★ Favorites" ? favs.includes(key(c)) : c.cat===cat)) &&
+    c.name.toLowerCase().includes(query));
+  $("#list").innerHTML = items.length ? items.map(c => {
+    const i = channels.indexOf(c), k = key(c);
+    return `<li class="ch" data-i="${i}" tabindex="0" ${current===k?'aria-current="true"':''}>
+      <span class="logo">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy">` : esc(c.name[0])}</span>
+      <span class="name">${esc(c.name)}</span>
+      <button class="fav" data-fav="${i}" aria-pressed="${favs.includes(k)}" aria-label="Favorite ${esc(c.name)}">★</button></li>`;
+  }).join("") : `<li style="padding:1rem;color:var(--muted)">No channels found. Clear the search or import a playlist.</li>`;
+}
+function stop(){ if (hls){hls.destroy();hls=null;} $("#player").innerHTML = ""; }
+function showMsg(t){ $("#player").innerHTML = `<div class="msg">${esc(t)}</div>`; }
+ 
+function play(c){
+  stop(); current = key(c); $("#title").textContent = c.name; renderList();
+  const box = $("#player");
+  if (c.type === "youtube"){
+    box.innerHTML = `<iframe src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(c.id)}&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(c.name)}"></iframe>`;
+    return;
+  }
+  const v = document.createElement("video"); v.controls = true; v.autoplay = true; v.playsInline = true; box.appendChild(v);
+  const fail = () => showMsg("This stream could not be played. It may be offline, blocked by the provider, or not allowed in browsers.");
+  if (window.Hls && Hls.isSupported()){
+    hls = new Hls(); hls.loadSource(c.url); hls.attachMedia(v);
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); });
+  } else if (v.canPlayType("application/vnd.apple.mpegurl")){
+    v.src = c.url; v.onerror = fail;
+  } else fail();
+}
+ 
+function parseM3U(text){
+  const out = [], lines = text.split(/\r?\n/); let meta = null;
+  for (const l of lines){
+    if (l.startsWith("#EXTINF")){
+      meta = {name: (l.split(",").pop() || "Channel").trim(),
+        cat: (l.match(/group-title="([^"]*)"/)||[])[1] || "Other",
+        logo: (l.match(/tvg-logo="([^"]*)"/)||[])[1]};
+    } else if (/^https:\/\//.test(l.trim()) && meta){
+      out.push({...meta, type:"hls", url:l.trim()}); meta = null;
+    }
+  }
+  return out;
+}
+async function loadPlaylist(){
+  const msg = $("#impMsg"); let text = "";
+  try {
+    const f = $("#m3uFile").files[0], u = $("#m3uUrl").value.trim();
+    if (f) text = await f.text();
+    else if (u) { const r = await fetch(u); if (!r.ok) throw 0; text = await r.text(); }
+    else { msg.textContent = "Enter a playlist URL or choose a file."; return false; }
+    const list = parseM3U(text);
+    if (!list.length) { msg.textContent = "No https streams found in that playlist."; return false; }
+    channels = list; cat = "All";
+    try { localStorage.setItem("ttv-channels", JSON.stringify(list)); } catch(e) {}
+    renderCats(); renderList(); return true;
+  } catch(e){ msg.textContent = "Could not load the playlist. Check the link and that the server allows browser access."; return false; }
+}
+ 
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.cat){ cat = t.dataset.cat; renderCats(); renderList(); return; }
+  if (t.dataset.fav){
+    const k = key(channels[t.dataset.fav]);
+    favs = favs.includes(k) ? favs.filter(x => x!==k) : [...favs, k];
+    try { localStorage.setItem("ttv-favs", JSON.stringify(favs)); } catch(_) {}
+    renderList(); return;
+  }
+  const li = t.closest(".ch"); if (li) play(channels[li.dataset.i]);
+});
+document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.classList.contains("ch")) play(channels[e.target.dataset.i]); });
+$("#q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderList(); });
+$("#importBtn").onclick = () => { $("#impMsg").textContent = ""; $("#dlg").showModal(); };
+$("#doImport").onclick = async e => { e.preventDefault(); if (await loadPlaylist()) $("#dlg").close(); };
+$("#reset").onclick = () => { try { localStorage.removeItem("ttv-channels"); } catch(e) {} channels = DEFAULT_CHANNELS; cat = "All"; renderCats(); renderList(); };
+$("#full").onclick = () => { const el = $("#player"); (el.requestFullscreen || el.webkitRequestFullscreen || (()=>{})).call(el); };
+renderCats(); renderList();
+</script>
+</body>
+</html>
+ 
