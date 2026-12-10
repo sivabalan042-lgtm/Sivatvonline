@@ -65,23 +65,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
     <ul class="list" id="list"></ul>
   </aside>
 </div>
- 
-<dialog id="dlg">
-  <form method="dialog" class="imp">
-    <strong>Import your own playlist</strong>
-    <small>Use only streams you are licensed or permitted to watch. The stream must use https and allow browser (CORS) access.</small>
-    <input type="url" id="m3uUrl" placeholder="https://example.com/playlist.m3u8">
-    <input type="file" id="m3uFile" accept=".m3u,.m3u8,text/plain">
-    <div style="display:flex;gap:.5rem;justify-content:flex-end">
-      <button class="btn alt" value="cancel">Cancel</button>
-      <button class="btn" id="doImport" value="default">Load channels</button>
-    </div>
-    <small id="impMsg"></small>
-  </form>
-</dialog>
-<footer>Add only legally available streams. This site hosts no video content
-  sivasat network.</footer>
-  <!-- Channel Browser Panel -->
+  
+   <!-- Channel Browser Panel -->
     <div class="sidebar-panel">
       <div style="background-color: rgba(15,23,42,0.95); border-bottom: 1px solid #1e293b; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -129,31 +114,25 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
         <button type="button" onclick="reloadCurrentSource()" style="color: #fbbf24; background: none; border: none; cursor: pointer; font-weight: bold; flex-shrink: 0; margin-left: 8px;">↻ Refresh</button>
       </div>
  
+<dialog id="dlg">
+  <form method="dialog" class="imp">
+    <strong>Import your own playlist</strong>
+    <small>Use only streams you are licensed or permitted to watch. The stream must use https and allow browser (CORS) access.</small>
+    <input type="url" id="m3uUrl" placeholder="https://example.com/playlist.m3u8">
+    <input type="file" id="m3uFile" accept=".m3u,.m3u8,text/plain">
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn alt" value="cancel">Cancel</button>
+      <button class="btn" id="doImport" value="default">Load channels</button>
+    </div>
+    <small id="impMsg"></small>
+  </form>
+</dialog>
+<footer>  sivasat network.</footer>
+
 <script>
 /* ---- Edit this list. type: "hls" (.m3u8 URL) or "youtube" (a channel's live stream by YouTube channel ID) ---- */
 const DEFAULT_CHANNELS = [
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"}
-  // {name:"Channel name", cat:"News", type:"youtube", id:"UCxxxxxxxxxxxxxxxxxxxxxx"},
+  {name:"polimer news live", cat:"news", type:"hls", url:"https://fta.ektv.in/live/690/690_0_aac.m3u8"} // {name:"Channel name", cat:"News", type:"youtube", id:"UCxxxxxxxxxxxxxxxxxxxxxx"},
   // {name:"Channel name", cat:"Movies", type:"hls", url:"https://your-licensed-stream/playlist.m3u8", logo:"https://.../logo.png"},
 ];
 const $ = s => document.querySelector(s);
