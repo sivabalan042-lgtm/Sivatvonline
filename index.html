@@ -81,6 +81,53 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1rem}
 </dialog>
 <footer>Add only legally available streams. This site hosts no video content
   sivasat network.</footer>
+  <!-- Channel Browser Panel -->
+    <div class="sidebar-panel">
+      <div style="background-color: rgba(15,23,42,0.95); border-bottom: 1px solid #1e293b; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <select id="playlistSource" style="background-color: #1e293b; color: #fff; font-size: 12px; padding: 9px 10px; border-radius: 10px; border: 1px solid #334155; outline: none; width: 45%; font-weight: 500;">
+            <optgroup label="🔥 Curated & Instant">
+              <option value="FEATURED">⚡ Featured India & Global</option>
+              <option value="BUILTIN_ONLY">⚡ Instant Verified Only</option>
+            </optgroup>
+            <optgroup label="🇮🇳 India & Regional">
+              <option value="https://iptv-org.github.io/iptv/countries/in.m3u">🇮🇳 All India (400+)</option>
+              <option value="https://iptv-org.github.io/iptv/languages/mal.m3u">🇮🇳 Malayalam</option>
+              <option value="https://iptv-org.github.io/iptv/languages/hin.m3u">🇮🇳 Hindi</option>
+              <option value="https://iptv-org.github.io/iptv/languages/tam.m3u">🇮🇳தமிழ் Tamil</option>
+              <option value="https://iptv-org.github.io/iptv/languages/tel.m3u">🇮🇳 Telugu</option>
+              <option value="https://iptv-org.github.io/iptv/languages/kan.m3u">🇮🇳 Kannada</option>
+            </optgroup>
+            <optgroup label="🌍 International">
+              <option value="https://iptv-org.github.io/iptv/categories/news.m3u">📰 Global News</option>
+              <option value="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 Global Movies</option>
+              <option value="https://iptv-org.github.io/iptv/categories/music.m3u">🎵 Global Music</option>
+              <option value="https://iptv-org.github.io/iptv/categories/sports.m3u">⚽ Global Sports</option>
+              <option value="https://iptv-org.github.io/iptv/categories/kids.m3u">🧸 Kids & Family</option>
+              <option value="https://raw.githubusercontent.com/amazeyourself/m3u/refs/heads/main/ashokadigital.m3u">🇮🇳 Yuppiptamil / Gulf</option>
+              <option value="https://raw.githubusercontent.com/amazeyourself/tamil-local-iptv/refs/heads/main/channels-nortmp.m3u">🇮🇳 All ip local</option>
+              <option value="https://raw.githubusercontent.com/amazeyourself/m3u/refs/heads/main/nellaiiptv.m3u">🇮🇳 Nellaiiptamil</option>
+            </optgroup>
+          </select>
+
+          <div style="position: relative; flex: 1;">
+            <input type="text" id="searchInput" placeholder="Search channels..." 
+              style="width: 100%; background-color: #1e293b; color: #fff; font-size: 12px; padding: 9px 28px 9px 12px; border-radius: 10px; border: 1px solid #334155; outline: none; font-weight: 500; box-sizing: border-box;" />
+            <button type="button" id="clearSearchBtn" onclick="clearSearch()" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px;">✕</button>
+          </div>
+
+          <button type="button" id="toggleMiniBtn" onclick="toggleMobileMiniPlayer()" class="lg:hidden" style="background-color: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 9px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;">
+            ⬆ List
+          </button>
+        </div>
+
+        <div id="categoryPills" class="no-scrollbar" style="display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px;"></div>
+      </div>
+
+      <div style="background-color: rgba(2,6,23,0.9); padding: 8px 14px; font-size: 11px; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-weight: 500;">
+        <span id="fetchStatusText" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Initializing SIVATV channels...</span>
+        <button type="button" onclick="reloadCurrentSource()" style="color: #fbbf24; background: none; border: none; cursor: pointer; font-weight: bold; flex-shrink: 0; margin-left: 8px;">↻ Refresh</button>
+      </div>
  
 <script>
 /* ---- Edit this list. type: "hls" (.m3u8 URL) or "youtube" (a channel's live stream by YouTube channel ID) ---- */
